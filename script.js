@@ -21,20 +21,12 @@
   nav.addEventListener("click", function (e) {
     if (e.target.tagName === "A") closeMenu();
   });
-
-  // Links "Solicitar orçamento" pré-selecionam o serviço no formulário
-  var form = document.getElementById("form-orcamento");
-  var select = form.elements["servico"];
-  document.querySelectorAll("[data-service]").forEach(function (a) {
-    a.addEventListener("click", function () {
-      var wanted = a.getAttribute("data-service");
-      for (var i = 0; i < select.options.length; i++) {
-        if (select.options[i].text === wanted) { select.selectedIndex = i; break; }
-      }
-    });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeMenu();
   });
 
-  // Formulário -> WhatsApp
+  // Formulário -> WhatsApp com a mensagem pronta
+  var form = document.getElementById("form-orcamento");
   var err = document.getElementById("form-err");
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -57,6 +49,9 @@
       (mensagem ? "\nMensagem: " + mensagem : "");
 
     var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(texto);
-    window.open(url, "_blank", "noopener");
+
+    // Abre em nova aba; se o navegador bloquear o pop-up, abre na mesma aba.
+    var w = window.open(url, "_blank");
+    if (w) { w.opener = null; } else { window.location.href = url; }
   });
 })();
