@@ -25,8 +25,25 @@
     if (e.key === "Escape") closeMenu();
   });
 
+  // Celular: esconde o botão flutuante de WhatsApp enquanto a seção de contato
+  // está na tela, para ele não cobrir os campos do formulário.
+  var waFloat = document.querySelector(".wa-float");
+  var contato = document.getElementById("contato");
+  if (waFloat && contato && "IntersectionObserver" in window) {
+    var narrow = window.matchMedia("(max-width: 719px)");
+    var contatoVisivel = false;
+    var atualizaWa = function () {
+      waFloat.classList.toggle("is-hidden", narrow.matches && contatoVisivel);
+    };
+    new IntersectionObserver(function (entries) {
+      contatoVisivel = entries[0].isIntersecting;
+      atualizaWa();
+    }, { threshold: 0.05 }).observe(contato);
+    if (narrow.addEventListener) narrow.addEventListener("change", atualizaWa);
+  }
+
   // Formulário -> WhatsApp com a mensagem pronta
-  var form = document.getElementById("form-orcamento");
+  var form =document.getElementById("form-orcamento");
   var err = document.getElementById("form-err");
   form.addEventListener("submit", function (e) {
     e.preventDefault();
